@@ -10,11 +10,12 @@ schema, and a real spread of difficulty including genuinely hard/ambiguous
 items that stress retrieval rather than reward keyword overlap.
 """
 
-import json
 import os
 from urllib.parse import urlparse
 
 import pytest
+
+from evals.dataset.loader import load_qa_dataset, load_qa_pairs
 
 DATASET_PATH = os.path.join(os.path.dirname(__file__), "dataset", "qa_pairs.json")
 
@@ -23,8 +24,16 @@ VALID_DIFFICULTIES = {"easy", "medium", "hard"}
 
 @pytest.fixture(scope="module")
 def qa_pairs():
-    with open(DATASET_PATH, "r") as f:
-        return json.load(f)
+    return load_qa_pairs(DATASET_PATH)
+
+
+def test_dataset_documents_bookmark_grounding():
+    """Pairs exist because answers should come from ingested bookmarks; the
+    file-level description makes that contract explicit for humans."""
+    description, pairs = load_qa_dataset(DATASET_PATH)
+    assert "bookmark" in description.lower()
+    assert "ground_truth_bookmark_urls" in description
+    assert pairs
 
 
 def test_dataset_has_enough_questions(qa_pairs):
@@ -39,8 +48,8 @@ def test_every_pair_has_required_schema(qa_pairs):
         assert "question" in item and item["question"].strip(), f"pair {i} missing question"
         assert "difficulty" in item, f"pair {i} missing difficulty"
         assert item["difficulty"] in VALID_DIFFICULTIES, f"pair {i} bad difficulty"
-        urls = item.get("ground_truth_urls", [])
-        assert isinstance(urls, list) and urls, f"pair {i} has no ground_truth_urls"
+        urls = item.get("ground_truth_bookmark_urls", [])
+        assert isinstance(urls, list) and urls, f"pair {i} has no ground_truth_bookmark_urls"
         for url in urls:
             parsed = urlparse(url)
             assert parsed.scheme in ("http", "https") and parsed.netloc, f"pair {i} bad url {url}"

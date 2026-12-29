@@ -59,10 +59,11 @@ async def main() -> None:
         logger.error("Dataset not found at %s", DATASET_PATH)
         return
 
-    with open(DATASET_PATH, "r") as f:
-        qa_pairs = json.load(f)
+    from evals.dataset.loader import load_qa_pairs
 
-    urls = sorted({url for item in qa_pairs for url in item.get("ground_truth_urls", [])})
+    qa_pairs = load_qa_pairs(DATASET_PATH)
+
+    urls = sorted({url for item in qa_pairs for url in item.get("ground_truth_bookmark_urls", [])})
     logger.info("Fetching %d unique document(s) referenced by the eval dataset...", len(urls))
     documents = await fetch_and_clean_documents(urls)
 

@@ -114,7 +114,7 @@ async def evaluate_qa_pairs(
 
     for item in qa_pairs:
         question = item["question"]
-        ground_truth_urls = item.get("ground_truth_urls", [])
+        ground_truth_urls = item.get("ground_truth_bookmark_urls", [])
 
         response = await engine.query(question, k=k)
         retrieved_urls = [s.metadata.get("url", "") for s in response.sources]

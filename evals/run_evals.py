@@ -8,6 +8,7 @@ import statistics
 
 from app.dependencies import get_engine
 from app.rag.engine import RAGEngine
+from evals.dataset.loader import load_qa_pairs
 from evals.metrics.retrieval import precision_at_k, recall, mrr
 from evals.metrics.answer_quality import calculate_faithfulness, calculate_answer_relevance
 
@@ -24,8 +25,7 @@ async def run_evals():
         logger.error(f"Dataset not found at {DATASET_PATH}")
         return
 
-    with open(DATASET_PATH, "r") as f:
-        qa_pairs = json.load(f)
+    qa_pairs = load_qa_pairs(DATASET_PATH)
 
     # Initialize Engine
     # Note: This uses the REAL storage and LLM as configured in app.config
@@ -39,7 +39,7 @@ async def run_evals():
     
     for i, item in enumerate(qa_pairs):
         question = item["question"]
-        ground_truth_urls = item.get("ground_truth_urls", [])
+        ground_truth_urls = item.get("ground_truth_bookmark_urls", [])
         
         print(f"[{i+1}/{len(qa_pairs)}] Processing: {question}")
         
@@ -68,7 +68,7 @@ async def run_evals():
             result_item = {
                 "question": question,
                 "answer": response.answer,
-                "ground_truth_urls": ground_truth_urls,
+                "ground_truth_bookmark_urls": ground_truth_urls,
                 "retrieved_urls": retrieved_urls,
                 "metrics": {
                     "precision_at_5": p_at_5,

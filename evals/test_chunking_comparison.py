@@ -64,8 +64,8 @@ def test_build_index_for_strategy_chunk_count_varies_with_chunk_size():
 @pytest.mark.asyncio
 async def test_evaluate_qa_pairs_aggregates_retrieval_metrics():
     qa_pairs = [
-        {"question": "What is DuckDB?", "ground_truth_urls": ["https://duckdb.org/"]},
-        {"question": "What is unrelated?", "ground_truth_urls": ["https://nomatch.example/"]},
+        {"question": "What is DuckDB?", "ground_truth_bookmark_urls": ["https://duckdb.org/"]},
+        {"question": "What is unrelated?", "ground_truth_bookmark_urls": ["https://nomatch.example/"]},
     ]
 
     mock_engine = AsyncMock()
@@ -88,7 +88,7 @@ async def test_evaluate_qa_pairs_aggregates_retrieval_metrics():
 
 @pytest.mark.asyncio
 async def test_evaluate_qa_pairs_includes_answer_quality_when_requested():
-    qa_pairs = [{"question": "What is DuckDB?", "ground_truth_urls": ["https://duckdb.org/"]}]
+    qa_pairs = [{"question": "What is DuckDB?", "ground_truth_bookmark_urls": ["https://duckdb.org/"]}]
     mock_engine = AsyncMock()
     mock_engine.query.return_value = RAGResponse(
         answer="DuckDB is an OLAP database.",
@@ -113,7 +113,7 @@ async def test_compare_chunking_strategies_returns_distinct_results_per_strategy
     must come back as separate indexes with separate, independently-computed
     metrics -- not the same number copy-pasted twice."""
     documents = [("https://duckdb.org/", LONG_TEXT)]
-    qa_pairs = [{"question": "What is DuckDB?", "ground_truth_urls": ["https://duckdb.org/"]}]
+    qa_pairs = [{"question": "What is DuckDB?", "ground_truth_bookmark_urls": ["https://duckdb.org/"]}]
     strategies = [
         ChunkingStrategy(name="small", chunk_size=20, overlap=5),
         ChunkingStrategy(name="large", chunk_size=800, overlap=100),
