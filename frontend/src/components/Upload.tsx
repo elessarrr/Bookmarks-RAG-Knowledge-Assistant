@@ -38,10 +38,12 @@ export default function Upload() {
       const taskId = res.data.task_id;
       setStatus('processing');
       startEventSource(taskId);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
       setStatus('error');
-      setErrorMsg(err.response?.data?.detail || 'Upload failed');
+      setErrorMsg(
+        (axios.isAxiosError(err) && err.response?.data?.detail) || 'Upload failed'
+      );
       setUploading(false);
     }
   };

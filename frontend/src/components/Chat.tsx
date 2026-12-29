@@ -46,7 +46,7 @@ export default function Chat() {
         content: res.data.answer,
         sources: res.data.sources
       }]);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
       setMessages(prev => [...prev, {
         role: 'assistant',

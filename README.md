@@ -96,7 +96,7 @@ This approach balances personal context with general utility, preventing the "em
 
 ### Prerequisites
 - Python 3.11+
-- Node.js 18+ (for frontend)
+- Node.js 20.19+ or 22.12+ (for frontend; required by Vite 7)
 - [Ollama](https://ollama.com/) (running locally)
 - [uv](https://github.com/astral-sh/uv) (recommended for Python package management)
 

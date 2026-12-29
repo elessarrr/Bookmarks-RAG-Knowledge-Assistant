@@ -20,6 +20,10 @@ sentence-transformers==3.0.1
 transformers==4.44.2
 torch==2.2.2
 numpy==1.26.4
+# pyarrow arrives transitively (ragas -> datasets). Unpinned, a clean install resolves to a
+# release that requires NumPy 2, which contradicts the numpy pin above and breaks
+# `import sentence_transformers` (and every test that imports it).
+pyarrow==21.0.0
 
 # Ingestion pipeline dependencies (imported directly by app/ingestion/*,
 # app/config.py, run.py -- previously missing from this file, which meant

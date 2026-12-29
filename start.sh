@@ -16,7 +16,7 @@ echo "🚀 Starting Bookmarks RAG Knowledge Assistant..."
 
 # Start Backend in the background
 echo "👉 Starting Backend (port 8000)..."
-source venv/bin/activate
+source .venv/bin/activate
 python run.py &
 
 # Wait a moment for backend to initialize
